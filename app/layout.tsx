@@ -99,6 +99,11 @@ export default function RootLayout({
             `,
           }}
         />
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script
+          data-cfasync="false"
+          src="https://abscloud.org/1/4c13e611166379f53a119921ddab2e01"
+        />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground pb-20 md:pb-0">
         <ThemeProvider
