@@ -16,7 +16,7 @@ const supabase = createClient(
 export const revalidate = 0; // always fetch fresh data
 
 function cleanContent(html: string): string {
-  return html
+  const cleaned = html
     .replace(/<div[^>]*style="[^"]*text-align:center[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '')
     // Transform takeaway boxes ("What You Need to Know" list items) into styled elements
     .replace(/<div[^>]*style="[^"]*margin:\s*20px 0 36px[^"]*"[^>]*>/gi, '<div class="takeaways-list">')
@@ -35,6 +35,38 @@ function cleanContent(html: string): string {
     // Convert relative hrefs (not starting with /, http, #, mailto) to absolute paths
     .replace(/href="(?!\/|https?:|mailto:|#)([^"]+)"/gi, 'href="/$1"')
     .trim();
+
+  return transformFaqAccordions(cleaned);
+}
+
+function transformFaqAccordions(html: string): string {
+  const faqHeadingMatch = html.match(/<h2\b[^>]*>\s*Frequently Asked Questions\s*<\/h2>/i);
+  if (!faqHeadingMatch || faqHeadingMatch.index === undefined) return html;
+
+  const headingEnd = faqHeadingMatch.index + faqHeadingMatch[0].length;
+  const before = html.slice(0, headingEnd);
+  let rest = html.slice(headingEnd);
+
+  const items: string[] = [];
+  const nextItemRegex =
+    /^\s*<h3\b[^>]*>([\s\S]*?)<\/h3>\s*(?:<p\b[^>]*>([\s\S]*?)<\/p>|([\s\S]*?))(?=\s*(?:<h3\b|<h2\b|<p\b|<\/div>|$))/i;
+
+  while (true) {
+    const match = rest.match(nextItemRegex);
+    if (!match) break;
+
+    const question = match[1].trim();
+    const answer = (match[2] ?? match[3] ?? "").trim();
+    if (!question || !answer) break;
+
+    items.push(
+      `<details class="faq-item"><summary class="faq-question">${question}</summary><div class="faq-answer">${answer}</div></details>`
+    );
+    rest = rest.slice(match[0].length);
+  }
+
+  if (items.length === 0) return html;
+  return `${before}<section class="faq-list">${items.join("")}</section>${rest}`;
 }
 
 function formatRonaldoHeightWeightContent(html: string): string {
@@ -542,6 +574,42 @@ export default async function BlogPost({
           color: hsl(var(--muted-foreground));
           margin-bottom: 0.5rem;
           line-height: 1.7;
+        }
+
+        /* ===== FAQ ACCORDION STYLES (ALL POSTS) ===== */
+        .blog-content .faq-list {
+          margin: 0.5rem 0 2rem 0;
+          padding: 0;
+        }
+        .blog-content .faq-item {
+          border-bottom: 1px solid var(--border);
+          padding: 0;
+          margin: 0;
+        }
+        .blog-content .faq-question {
+          display: list-item;
+          list-style-position: inside;
+          cursor: pointer;
+          padding: 15px 4px;
+          font-size: 1.05rem;
+          font-weight: 500;
+          color: var(--foreground);
+          line-height: 1.5;
+          transition: color 0.15s ease;
+          user-select: none;
+        }
+        .blog-content .faq-question:hover {
+          color: var(--primary);
+        }
+        .blog-content .faq-question::marker {
+          color: var(--foreground);
+          font-size: 0.85em;
+        }
+        .blog-content .faq-answer {
+          padding: 0 4px 16px 20px;
+          color: var(--muted-foreground);
+          font-size: 15px;
+          line-height: 1.75;
         }
 
         /* ===== SCOPED POLISH FOR cristiano-ronaldo-height-and-weight ONLY ===== */
