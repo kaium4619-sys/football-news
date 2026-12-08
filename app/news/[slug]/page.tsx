@@ -37,6 +37,29 @@ function cleanContent(html: string): string {
     .trim();
 }
 
+function formatRonaldoHeightWeightContent(html: string): string {
+  const transformed = html
+    // Unwrap/identify outer container so generic div card styles do not wrap the whole article
+    .replace(/<div[^>]*style="[^"]*max-width:\s*780px[^"]*"[^>]*>/i, '<div class="hw-article-root">')
+    // Remove duplicate body H1 (page header already renders post.title)
+    .replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, '')
+    // Tag "Last updated" line
+    .replace(/<p[^>]*style="[^"]*margin:\s*0 0 20px[^"]*"[^>]*>/i, '<p class="hw-updated">')
+    // Tag hero stat summary card & inner stat grid
+    .replace(/<div[^>]*style="[^"]*background:\s*#14412f[^"]*"[^>]*>/i, '<div class="hw-summary-card">')
+    .replace(/<div[^>]*style="[^"]*display:\s*flex;\s*flex-wrap:\s*wrap[^"]*"[^>]*>/i, '<div class="hw-stat-grid">')
+    .replace(/<div[^>]*style="[^"]*font-size:\s*0\.9em;\s*opacity:\s*0\.8[^"]*"[^>]*>/gi, '<div class="hw-stat-label">')
+    .replace(/<div[^>]*style="[^"]*font-size:\s*1\.8em;\s*font-weight:\s*700[^"]*"[^>]*>/gi, '<div class="hw-stat-value">')
+    .replace(/<div[^>]*style="[^"]*font-size:\s*0\.85em;\s*opacity:\s*0\.85[^"]*"[^>]*>/gi, '<div class="hw-stat-sub">')
+    // Mark overflow-x table wrappers with table-scroll-wrapper so they don't get double-boxed
+    .replace(/<div[^>]*style="[^"]*overflow-x:\s*auto[^"]*"[^>]*>/gi, '<div class="table-scroll-wrapper hw-table-wrap">')
+    // Mark footnote & related footer
+    .replace(/<p[^>]*style="[^"]*font-size:\s*0\.9em;\s*color:\s*#64748b[^"]*"[^>]*>/i, '<p class="hw-footnote">')
+    .replace(/<p[^>]*style="[^"]*margin:\s*30px 0 0[^"]*"[^>]*>/i, '<p class="hw-related">');
+
+  return cleanContent(transformed);
+}
+
 export async function generateStaticParams() {
   const { data: posts } = await supabase
     .from("posts")
@@ -118,6 +141,8 @@ export default async function BlogPost({
   const { data: post } = await query.single();
 
   if (!post) return notFound();
+
+  const isRonaldoHeightWeight = slug === "cristiano-ronaldo-height-and-weight";
 
   let relatedPosts = [];
   if (post.tags && post.tags.length > 0) {
@@ -518,10 +543,181 @@ export default async function BlogPost({
           margin-bottom: 0.5rem;
           line-height: 1.7;
         }
+
+        /* ===== SCOPED POLISH FOR cristiano-ronaldo-height-and-weight ONLY ===== */
+        .ronaldo-hw-page .hw-article-root {
+          background: transparent !important;
+          border: none !important;
+          border-radius: 0 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          box-shadow: none !important;
+        }
+        .ronaldo-hw-page .hw-updated {
+          display: inline-block;
+          font-size: 0.8rem !important;
+          font-weight: 600;
+          color: var(--muted-foreground) !important;
+          background: var(--muted);
+          border: 1px solid var(--border);
+          padding: 4px 12px;
+          border-radius: 9999px;
+          margin: 0 0 1.5rem 0 !important;
+        }
+        .ronaldo-hw-page .hw-summary-card {
+          background: var(--card) !important;
+          border: 1px solid var(--border) !important;
+          border-radius: 16px !important;
+          padding: 22px 24px !important;
+          margin: 0 0 2rem 0 !important;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        }
+        .dark .ronaldo-hw-page .hw-summary-card {
+          background: linear-gradient(135deg, #111c33 0%, rgba(0, 230, 118, 0.07) 100%) !important;
+          border: 1px solid rgba(0, 230, 118, 0.25) !important;
+          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+        }
+        .ronaldo-hw-page .hw-summary-card > p {
+          color: var(--foreground) !important;
+          font-size: 1.05rem !important;
+          font-weight: 600;
+          margin: 0 0 1.1rem 0 !important;
+          line-height: 1.6;
+        }
+        .ronaldo-hw-page .hw-stat-grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 14px !important;
+          background: transparent !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        @media (max-width: 540px) {
+          .ronaldo-hw-page .hw-stat-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        .ronaldo-hw-page .hw-stat-grid > div {
+          background: var(--muted) !important;
+          border: 1px solid var(--border) !important;
+          border-radius: 12px !important;
+          padding: 16px 18px !important;
+          margin: 0 !important;
+        }
+        .dark .ronaldo-hw-page .hw-stat-grid > div {
+          background: rgba(15, 23, 42, 0.65) !important;
+          border: 1px solid var(--border) !important;
+        }
+        .ronaldo-hw-page .hw-stat-label {
+          font-size: 0.75rem !important;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--muted-foreground) !important;
+          margin-bottom: 4px;
+        }
+        .ronaldo-hw-page .hw-stat-value {
+          font-size: 2rem !important;
+          font-weight: 900 !important;
+          line-height: 1.15 !important;
+          color: #2563eb !important;
+          margin-bottom: 4px;
+        }
+        .dark .ronaldo-hw-page .hw-stat-value {
+          color: #00e676 !important;
+        }
+        .ronaldo-hw-page .hw-stat-sub {
+          font-size: 0.85rem !important;
+          color: var(--muted-foreground) !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap {
+          overflow-x: auto !important;
+          margin: 1.5rem 0 0.75rem 0 !important;
+          border-radius: 12px;
+        }
+        .ronaldo-hw-page .hw-table-wrap table {
+          margin: 0 !important;
+          border: 1px solid var(--border) !important;
+          background: var(--card) !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap caption {
+          text-align: left !important;
+          font-size: 0.85rem !important;
+          font-weight: 700 !important;
+          text-transform: uppercase;
+          letter-spacing: 0.06em;
+          color: var(--muted-foreground) !important;
+          padding: 0 0 10px 2px !important;
+          caption-side: top !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap thead th {
+          background-color: rgba(37, 99, 235, 0.1) !important;
+          color: var(--foreground) !important;
+          border-bottom: 2px solid rgba(37, 99, 235, 0.35) !important;
+          border-right: 1px solid var(--border) !important;
+        }
+        .dark .ronaldo-hw-page .hw-table-wrap thead th {
+          background-color: rgba(0, 230, 118, 0.14) !important;
+          border-bottom: 2px solid rgba(0, 230, 118, 0.45) !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap tbody tr {
+          border-bottom: 1px solid var(--border) !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap tbody tr:nth-child(even) td,
+        .ronaldo-hw-page .hw-table-wrap tbody tr:nth-child(even) th {
+          background-color: rgba(148, 163, 184, 0.06) !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap tbody tr:hover td,
+        .ronaldo-hw-page .hw-table-wrap tbody tr:hover th {
+          background-color: rgba(37, 99, 235, 0.06) !important;
+        }
+        .dark .ronaldo-hw-page .hw-table-wrap tbody tr:hover td,
+        .dark .ronaldo-hw-page .hw-table-wrap tbody tr:hover th {
+          background-color: rgba(0, 230, 118, 0.07) !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap tbody th {
+          display: table-cell !important;
+          text-align: left !important;
+          padding: 12px 16px !important;
+          font-weight: 700 !important;
+          font-size: 0.9rem !important;
+          color: var(--foreground) !important;
+          border-right: 1px solid var(--border) !important;
+          vertical-align: middle !important;
+          width: 32%;
+        }
+        .ronaldo-hw-page .hw-table-wrap tbody td {
+          padding: 12px 16px !important;
+          color: var(--muted-foreground) !important;
+          border-right: 1px solid var(--border) !important;
+          font-size: 0.92rem !important;
+        }
+        .ronaldo-hw-page .hw-table-wrap tbody td:last-child,
+        .ronaldo-hw-page .hw-table-wrap thead th:last-child {
+          border-right: none !important;
+        }
+        .ronaldo-hw-page .hw-footnote {
+          font-size: 0.82rem !important;
+          color: var(--muted-foreground) !important;
+          margin: 0.5rem 0 2rem 0 !important;
+          line-height: 1.6 !important;
+          opacity: 0.85;
+        }
+        .ronaldo-hw-page .hw-related {
+          margin-top: 2.25rem !important;
+          padding-top: 1.25rem !important;
+          border-top: 1px solid var(--border) !important;
+          font-size: 0.95rem !important;
+        }
       `}</style>
       <div
-        className="blog-content prose prose-invert prose-base md:prose-lg max-w-none prose-a:no-underline prose-a:decoration-transparent"
-        dangerouslySetInnerHTML={{ __html: cleanContent(post.content) }}
+        className={`blog-content prose prose-invert prose-base md:prose-lg max-w-none prose-a:no-underline prose-a:decoration-transparent${isRonaldoHeightWeight ? " ronaldo-hw-page" : ""}`}
+        dangerouslySetInnerHTML={{
+          __html: isRonaldoHeightWeight
+            ? formatRonaldoHeightWeightContent(post.content)
+            : cleanContent(post.content),
+        }}
       />
       {post.tags?.length > 0 && (
         <div className="flex gap-2 flex-wrap mb-4">
