@@ -38,12 +38,21 @@ export const metadata: Metadata = {
     siteName: "Football Pulse",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "https://www.footballpulse.online/logo.png",
+        width: 512,
+        height: 512,
+        alt: "Football Pulse",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Football Pulse | Live Football Scores, News & Stats",
     description: "The ultimate football platform for real-time live scores, breaking news, detailed match stats, and league tables from around the world.",
     creator: "@FootballPulse",
+    images: ["https://www.footballpulse.online/logo.png"],
   },
 
 };

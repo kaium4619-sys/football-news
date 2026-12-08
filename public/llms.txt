@@ -1,0 +1,34 @@
+# Football Pulse
+
+> Football Pulse (https://www.footballpulse.online) is a comprehensive football platform delivering real-time live scores, breaking football news, transfer updates, match statistics, player profiles, team hubs, and league standings from top competitions around the world.
+
+## Main Sections
+
+- [Home](https://www.footballpulse.online/): Live match ticker, featured football news, transfer updates, and top league standings.
+- [Latest News](https://www.footballpulse.online/news): Breaking football stories, tactical analysis, match previews, and expert insights.
+- [Live Scores](https://www.footballpulse.online/live-scores): Real-time live football match scores and in-play updates.
+- [Matches](https://www.footballpulse.online/matches): Upcoming fixtures, live games, and match schedules.
+- [Results](https://www.footballpulse.online/results): Full-time scores and recent match results.
+- [Transfers](https://www.footballpulse.online/transfers): Confirmed signings, transfer rumors, and market updates.
+- [League Tables](https://www.footballpulse.online/league-table): Up-to-date domestic and international league standings.
+- [Competitions](https://www.footballpulse.online/competitions): Coverage of major global leagues and tournaments.
+- [Teams](https://www.footballpulse.online/teams): Club profiles, squads, fixtures, and statistics.
+- [Search](https://www.footballpulse.online/search): Search across football news, teams, players, and competitions.
+
+## Major Competitions Covered
+
+- [Premier League](https://www.footballpulse.online/competitions/premier-league)
+- [UEFA Champions League](https://www.footballpulse.online/competitions/champions-league)
+- [La Liga](https://www.footballpulse.online/competitions/la-liga)
+- [Serie A](https://www.footballpulse.online/competitions/serie-a)
+- [Bundesliga](https://www.footballpulse.online/competitions/bundesliga)
+- [Ligue 1](https://www.footballpulse.online/competitions/ligue-1)
+- [FIFA World Cup 2026](https://www.footballpulse.online/competitions/world-cup-2026)
+
+## Site & Legal
+
+- [Sitemap](https://www.footballpulse.online/sitemap.xml)
+- [About Football Pulse](https://www.footballpulse.online/about)
+- [Contact](https://www.footballpulse.online/contact)
+- [Privacy Policy](https://www.footballpulse.online/privacy-policy)
+- [Terms of Service](https://www.footballpulse.online/terms)

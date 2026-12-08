@@ -138,17 +138,21 @@ export async function generateMetadata({
       title: post.title,
       description: post.meta_description || post.title,
       url: `https://www.footballpulse.online/news/${post.slug}`,
+      siteName: "Football Pulse",
+      locale: "en_US",
       type: "article",
       publishedTime: post.created_at,
       modifiedTime: post.updated_at || post.created_at,
       authors: ["Football Pulse"],
-      images: post.image_url ? [{ url: post.image_url }] : [],
+      images: post.image_url
+        ? [{ url: post.image_url, alt: post.title }]
+        : [{ url: "https://www.footballpulse.online/logo.png", width: 512, height: 512, alt: post.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.meta_description || post.title,
-      images: post.image_url ? [post.image_url] : [],
+      images: post.image_url ? [post.image_url] : ["https://www.footballpulse.online/logo.png"],
     },
   };
 }

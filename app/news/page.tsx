@@ -7,6 +7,28 @@ export const metadata: Metadata = {
   title: "Latest Football News | Breaking Stories & Analysis",
   description: "Read the latest football news, expert analysis, and breaking stories across all major leagues worldwide.",
   alternates: { canonical: "https://www.footballpulse.online/news" },
+  openGraph: {
+    title: "Latest Football News | Breaking Stories & Analysis",
+    description: "Read the latest football news, expert analysis, and breaking stories across all major leagues worldwide.",
+    url: "https://www.footballpulse.online/news",
+    siteName: "Football Pulse",
+    locale: "en_US",
+    type: "website",
+    images: [
+      {
+        url: "https://www.footballpulse.online/logo.png",
+        width: 512,
+        height: 512,
+        alt: "Football Pulse News",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Latest Football News | Breaking Stories & Analysis",
+    description: "Read the latest football news, expert analysis, and breaking stories across all major leagues worldwide.",
+    images: ["https://www.footballpulse.online/logo.png"],
+  },
 };
 import { createClient } from "@supabase/supabase-js";
 import NewsletterForm from "@/components/NewsletterForm";

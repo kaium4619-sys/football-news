@@ -7,6 +7,28 @@ export const metadata: Metadata = {
   title: "Football Pulse | Live Scores, News, Transfers & Stats",
   description: "Get the latest football news, live scores, transfer rumors, league tables, and match statistics from the Premier League, La Liga, Champions League, and more.",
   alternates: { canonical: "https://www.footballpulse.online/" },
+  openGraph: {
+    title: "Football Pulse | Live Scores, News, Transfers & Stats",
+    description: "Get the latest football news, live scores, transfer rumors, league tables, and match statistics from the Premier League, La Liga, Champions League, and more.",
+    url: "https://www.footballpulse.online/",
+    siteName: "Football Pulse",
+    locale: "en_US",
+    type: "website",
+    images: [
+      {
+        url: "https://www.footballpulse.online/logo.png",
+        width: 512,
+        height: 512,
+        alt: "Football Pulse",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Football Pulse | Live Scores, News, Transfers & Stats",
+    description: "Get the latest football news, live scores, transfer rumors, league tables, and match statistics from the Premier League, La Liga, Champions League, and more.",
+    images: ["https://www.footballpulse.online/logo.png"],
+  },
 };
 import Link from "next/link";
 import { ArrowRight, Flame } from "lucide-react";
