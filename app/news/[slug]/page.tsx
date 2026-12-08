@@ -554,82 +554,63 @@ export default async function BlogPost({
           box-shadow: none !important;
         }
         .ronaldo-hw-page .hw-updated {
-          display: inline-block;
-          font-size: 0.8rem !important;
-          font-weight: 600;
+          margin: 0 0 20px 0 !important;
+          font-size: 0.9rem !important;
           color: var(--muted-foreground) !important;
-          background: var(--muted);
-          border: 1px solid var(--border);
-          padding: 4px 12px;
-          border-radius: 9999px;
-          margin: 0 0 1.5rem 0 !important;
         }
         .ronaldo-hw-page .hw-summary-card {
-          background: var(--card) !important;
-          border: 1px solid var(--border) !important;
-          border-radius: 16px !important;
-          padding: 22px 24px !important;
-          margin: 0 0 2rem 0 !important;
-          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-        }
-        .dark .ronaldo-hw-page .hw-summary-card {
-          background: linear-gradient(135deg, #111c33 0%, rgba(0, 230, 118, 0.07) 100%) !important;
-          border: 1px solid rgba(0, 230, 118, 0.25) !important;
-          box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+          background: #14412f !important;
+          color: #f3f7f1 !important;
+          border: none !important;
+          border-radius: 10px !important;
+          padding: 20px 22px !important;
+          margin: 0 0 28px 0 !important;
+          line-height: 1.5 !important;
+          box-shadow: none !important;
         }
         .ronaldo-hw-page .hw-summary-card > p {
-          color: var(--foreground) !important;
-          font-size: 1.05rem !important;
-          font-weight: 600;
-          margin: 0 0 1.1rem 0 !important;
-          line-height: 1.6;
+          color: #f3f7f1 !important;
+          font-size: 1rem !important;
+          font-weight: 400 !important;
+          margin: 0 0 14px 0 !important;
+          line-height: 1.5 !important;
         }
         .ronaldo-hw-page .hw-stat-grid {
-          display: grid !important;
-          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-          gap: 14px !important;
+          display: flex !important;
+          flex-wrap: wrap !important;
+          gap: 20px 48px !important;
           background: transparent !important;
           border: none !important;
           padding: 0 !important;
           margin: 0 !important;
         }
-        @media (max-width: 540px) {
-          .ronaldo-hw-page .hw-stat-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
         .ronaldo-hw-page .hw-stat-grid > div {
-          background: var(--muted) !important;
-          border: 1px solid var(--border) !important;
-          border-radius: 12px !important;
-          padding: 16px 18px !important;
+          background: transparent !important;
+          border: none !important;
+          border-radius: 0 !important;
+          padding: 0 !important;
           margin: 0 !important;
         }
-        .dark .ronaldo-hw-page .hw-stat-grid > div {
-          background: rgba(15, 23, 42, 0.65) !important;
-          border: 1px solid var(--border) !important;
-        }
         .ronaldo-hw-page .hw-stat-label {
-          font-size: 0.75rem !important;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.08em;
-          color: var(--muted-foreground) !important;
-          margin-bottom: 4px;
+          font-size: 0.9em !important;
+          font-weight: 400 !important;
+          text-transform: none !important;
+          letter-spacing: normal !important;
+          opacity: 0.8;
+          color: #f3f7f1 !important;
+          margin: 0 !important;
         }
         .ronaldo-hw-page .hw-stat-value {
-          font-size: 2rem !important;
-          font-weight: 900 !important;
-          line-height: 1.15 !important;
-          color: #2563eb !important;
-          margin-bottom: 4px;
-        }
-        .dark .ronaldo-hw-page .hw-stat-value {
-          color: #00e676 !important;
+          font-size: 1.8em !important;
+          font-weight: 700 !important;
+          line-height: 1.2 !important;
+          color: #f3f7f1 !important;
+          margin: 2px 0 !important;
         }
         .ronaldo-hw-page .hw-stat-sub {
-          font-size: 0.85rem !important;
-          color: var(--muted-foreground) !important;
+          font-size: 0.85em !important;
+          opacity: 0.85;
+          color: #f3f7f1 !important;
         }
         .ronaldo-hw-page .hw-table-wrap {
           overflow-x: auto !important;
