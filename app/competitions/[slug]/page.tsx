@@ -240,7 +240,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ sl
                       )}
                       <h3 className="font-bold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">{post.title}</h3>
                       <span className="text-[10px] text-muted-foreground uppercase font-bold mt-auto">
-                        {post.created_at ? new Date(post.created_at).toLocaleDateString() : ""}
+                        {post.created_at ? new Date(post.created_at).toLocaleDateString("en-US", { timeZone: "UTC" }) : ""}
                       </span>
                     </Link>
                   ))}

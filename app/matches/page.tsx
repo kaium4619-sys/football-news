@@ -18,17 +18,21 @@ function buildDateStrip() {
   });
 }
 
+const emptySubscribe = () => () => {};
+
 export default function MatchesPage() {
   const [tab, setTab] = useState<Tab>("Today");
   const [matches, setMatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [dateIndex, setDateIndex] = useState(2); // today = index 2
-  const dates = React.useMemo(() => buildDateStrip(), []);
+  const isClient = React.useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const dates = React.useMemo(() => (isClient ? buildDateStrip() : []), [isClient]);
 
   const fetchMatches = useCallback(async (isPolling = false) => {
+    const selected = dates[dateIndex];
+    if (!selected) return;
     if (!isPolling) setLoading(true);
     try {
-      const selected = dates[dateIndex];
       const dateStr = selected.toISOString().split("T")[0];
       const res = await fetch(`/api/matches?date=${dateStr}`, { cache: "no-store" });
       if (res.ok) {

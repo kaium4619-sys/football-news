@@ -29,6 +29,10 @@ function cleanContent(html: string): string {
     .replace(/style='[^']*'/gi, '')
     .replace(/<div[^>]*>\s*<\/div>/gi, '')
     .replace(/<p[^>]*>\s*<\/p>/gi, '')
+    // Strip unclosed empty <p> tags immediately preceding </div>
+    .replace(/<p\b[^>]*>\s*(?=<\/div>)/gi, '')
+    // Unwrap nested <a> inside <a> to prevent invalid HTML nesting
+    .replace(/(<a\b[^>]*>(?:(?!<\/a>).)*?)<a\b[^>]*>([\s\S]*?)<\/a>/gi, '$1$2')
     .replace(/^#\s+.+$/gm, "")
     // Remove anchor tags whose visible text is "source" or "[source]" (case-insensitive)
     .replace(/<a\b[^>]*>\s*\[?\s*source\s*\]?\s*<\/a>/gi, '')
@@ -249,7 +253,7 @@ export default async function BlogPost({
       <div className="flex items-center gap-2 text-muted-foreground text-sm mb-8">
         <Clock className="w-4 h-4" />
         {new Date(post.created_at).toLocaleDateString("en-US", {
-          year: "numeric", month: "long", day: "numeric"
+          year: "numeric", month: "long", day: "numeric", timeZone: "UTC"
         })}
       </div>
 

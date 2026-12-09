@@ -65,6 +65,26 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <head>
+        {/* Force clean dark default if user had old light theme stored */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                if (localStorage.getItem('theme') === 'light' && !localStorage.getItem('football-pulse-theme')) {
+                  localStorage.removeItem('theme');
+                }
+              } catch (_) {}
+            `,
+          }}
+        />
+        {/* Google AdSense Auto Ads (plain script tag, no data-nscript) */}
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2787814744586061"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-background text-foreground pb-20 md:pb-0">
         {/* Google Analytics */}
         <Script
           strategy="afterInteractive"
@@ -82,38 +102,19 @@ export default function RootLayout({
             `,
           }}
         />
-        {/* 2. Added your Google AdSense integration inside <head> */}
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2787814744586061"
-          crossOrigin="anonymous"
-        />
         {/* Social Bar */}
         <Script
           id="social-bar"
           strategy="afterInteractive"
           src="https://pl30533575.profitableratecpmnetwork.com/cd/4e/0d/cd4e0d0de3561b67b26102602258d9fb.js"
         />
-
-        {/* Force clean dark default if user had old light theme stored */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                if (localStorage.getItem('theme') === 'light' && !localStorage.getItem('football-pulse-theme')) {
-                  localStorage.removeItem('theme');
-                }
-              } catch (_) {}
-            `,
-          }}
-        />
-        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script
+        {/* Abscloud Ad Script (loaded afterInteractive so document.body exists) */}
+        <Script
+          id="abscloud-init"
+          strategy="afterInteractive"
           data-cfasync="false"
           src="https://abscloud.org/1/4c13e611166379f53a119921ddab2e01"
         />
-      </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground pb-20 md:pb-0">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
