@@ -105,6 +105,8 @@ export default async function Home() {
                   alt={featuredPost.title}
                   aria-hidden="true"
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 100vw, 66vw"
+                  priority
                   className="object-cover blur-3xl opacity-60 scale-110"
                 />
               )}
