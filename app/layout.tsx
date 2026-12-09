@@ -65,21 +65,10 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <head>
-        {/* Force clean dark default if user had old light theme stored */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                if (localStorage.getItem('theme') === 'light' && !localStorage.getItem('football-pulse-theme')) {
-                  localStorage.removeItem('theme');
-                }
-              } catch (_) {}
-            `,
-          }}
-        />
         {/* Google AdSense Auto Ads (plain script tag, no data-nscript) */}
         <script
           async
+          suppressHydrationWarning
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2787814744586061"
           crossOrigin="anonymous"
         />
