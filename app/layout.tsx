@@ -83,9 +83,8 @@ export default function RootLayout({
           }}
         />
         {/* 2. Added your Google AdSense integration inside <head> */}
-        <Script
-          id="adsense-init"
-          strategy="afterInteractive"
+        <script
+          async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2787814744586061"
           crossOrigin="anonymous"
         />
