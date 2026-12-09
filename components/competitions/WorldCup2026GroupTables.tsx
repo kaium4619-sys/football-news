@@ -246,7 +246,7 @@ export function WorldCup2026GroupTables() {
 												<td className="px-2 py-2">
 													<div className="flex items-center gap-1.5">
 														{flagUrlFor(t.name) && (
-															<img src={flagUrlFor(t.name)} alt="" width={28} height={21} className="object-contain rounded-sm flex-shrink-0" />
+															<img src={flagUrlFor(t.name)} alt={`${t.name} flag`} width={28} height={21} className="object-contain rounded-sm flex-shrink-0" />
 														)}
 														<span className="font-semibold truncate max-w-[90px]">{t.name}</span>
 													</div>

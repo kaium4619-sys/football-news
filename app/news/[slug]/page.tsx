@@ -18,6 +18,8 @@ export const revalidate = 0; // always fetch fresh data
 function cleanContent(html: string): string {
   const cleaned = html
     .replace(/<div[^>]*style="[^"]*text-align:center[^"]*"[^>]*>[\s\S]*?<\/div>/gi, '')
+    // Remove duplicate <h1> from article body so the page only has a single <h1>
+    .replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/gi, '')
     // Transform takeaway boxes ("What You Need to Know" list items) into styled elements
     .replace(/<div[^>]*style="[^"]*margin:\s*20px 0 36px[^"]*"[^>]*>/gi, '<div class="takeaways-list">')
     .replace(/<div[^>]*style="[^"]*display:\s*flex[^"]*gap:\s*14px[^"]*"[^>]*>/gi, '<div class="takeaway-item">')
@@ -800,7 +802,7 @@ export default async function BlogPost({
                 <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-border flex-shrink-0 bg-muted">
                   {relatedPost.image_url && (
                     <>
-                      <Image src={proxyImageUrl(relatedPost.image_url)} alt="" fill className="object-cover blur-xl opacity-50 scale-110" />
+                      <Image src={proxyImageUrl(relatedPost.image_url)} alt={relatedPost.title} aria-hidden="true" fill className="object-cover blur-xl opacity-50 scale-110" />
                       <Image src={proxyImageUrl(relatedPost.image_url)} alt={relatedPost.title} fill className="object-contain object-center group-hover:scale-105 transition-transform duration-500 z-10" />
                     </>
                   )}

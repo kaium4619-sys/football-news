@@ -141,7 +141,7 @@ export default async function PlayerPage({ params }: PageProps) {
             {/* Player Avatar */}
             <div className="relative w-48 h-48 sm:w-64 sm:h-64 rounded-full border-4 border-background shadow-2xl overflow-hidden bg-muted/20 flex-shrink-0 group">
               <>
-                <Image src={playerInfo.image} alt="" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                <Image src={playerInfo.image} alt={playerInfo.name} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
                 <Image
                   src={playerInfo.image}
                   alt={playerInfo.name}

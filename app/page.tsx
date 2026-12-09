@@ -102,7 +102,8 @@ export default async function Home() {
               {featuredPost.image_url && (
                 <Image
                   src={proxyImageUrl(featuredPost.image_url)}
-                  alt=""
+                  alt={featuredPost.title}
+                  aria-hidden="true"
                   fill
                   className="object-cover blur-3xl opacity-60 scale-110"
                 />
@@ -153,7 +154,7 @@ export default async function Home() {
                     <div className="relative aspect-[16/9] rounded-xl overflow-hidden border border-border bg-black">
                       {post.image_url ? (
                         <>
-                          <Image src={proxyImageUrl(post.image_url)} alt="" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                          <Image src={proxyImageUrl(post.image_url)} alt={post.title} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
                           <Image src={proxyImageUrl(post.image_url)} alt={post.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-contain object-center transition-transform duration-500 group-hover:scale-105 z-10" />
                         </>
                       ) : (
@@ -191,7 +192,7 @@ export default async function Home() {
                     <div className="relative aspect-video rounded-xl overflow-hidden border border-border bg-black">
                       {post.image_url ? (
                         <>
-                          <Image src={proxyImageUrl(post.image_url)} alt="" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                          <Image src={proxyImageUrl(post.image_url)} alt={post.title} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
                           <Image src={proxyImageUrl(post.image_url)} alt={post.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain object-center transition-transform duration-500 group-hover:scale-105 z-10" />
                         </>
                       ) : (

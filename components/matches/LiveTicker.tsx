@@ -265,7 +265,7 @@ export default function LiveTicker({ matches }: LiveTickerProps) {
                 {/* Home Team (Logo left, Name right) */}
                 <div className="team-exact">
                   {m.homeTeam.crest ? (
-                    <img src={m.homeTeam.crest} className="team-logo-exact" alt="" />
+                    <img src={m.homeTeam.crest} className="team-logo-exact" alt={m.homeTeam.shortName || m.homeTeam.name || "Home team"} />
                   ) : (
                     <div className="team-logo-exact"></div>
                   )}
@@ -284,7 +284,7 @@ export default function LiveTicker({ matches }: LiveTickerProps) {
                 <div className="team-exact">
                   <span className="team-name-exact">{m.awayTeam.shortName || m.awayTeam.name}</span>
                   {m.awayTeam.crest ? (
-                    <img src={m.awayTeam.crest} className="team-logo-exact" alt="" />
+                    <img src={m.awayTeam.crest} className="team-logo-exact" alt={m.awayTeam.shortName || m.awayTeam.name || "Away team"} />
                   ) : (
                     <div className="team-logo-exact"></div>
                   )}

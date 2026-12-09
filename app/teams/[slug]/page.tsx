@@ -149,7 +149,7 @@ export default async function TeamPage({ params }: PageProps) {
       >
         {/* subtle background crest watermark */}
         <div className="absolute inset-0 flex items-center justify-end pr-12 pointer-events-none opacity-[0.04]">
-          <Image src={team.logo} alt="" fill sizes="50vw" className="object-cover object-top" />
+          <Image src={team.logo} alt={`${team.name} crest`} aria-hidden="true" fill sizes="50vw" className="object-cover object-top" />
         </div>
 
         <div className="container mx-auto px-4 py-12 relative z-10">
@@ -314,7 +314,7 @@ export default async function TeamPage({ params }: PageProps) {
                     >
                       <div className="relative w-full aspect-square bg-muted/20">
                           <>
-                            <Image src={player.image} alt="" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                            <Image src={player.image} alt={player.name} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
                             <Image
                               src={player.image}
                               alt={player.name}

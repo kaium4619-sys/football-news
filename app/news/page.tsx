@@ -104,7 +104,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
           <Link href={`/news/${featuredPost.slug}`} className="group relative rounded-3xl overflow-hidden aspect-[16/9] md:aspect-[21/9] border border-border bg-black">
             {featuredPost.image_url ? (
               <>
-                <Image src={proxyImageUrl(featuredPost.image_url)} alt="" fill className="object-cover blur-3xl opacity-60 scale-110" />
+                <Image src={proxyImageUrl(featuredPost.image_url)} alt={featuredPost.title} aria-hidden="true" fill className="object-cover blur-3xl opacity-60 scale-110" />
                 <Image src={proxyImageUrl(featuredPost.image_url)} alt={featuredPost.title} fill sizes="100vw" priority className="object-cover object-center transition-transform duration-700 group-hover:scale-105 z-10" />
               </>
             ) : (
@@ -130,7 +130,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
                     <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-border bg-black">
                       {post.image_url ? (
                         <>
-                          <Image src={proxyImageUrl(post.image_url)} alt="" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                          <Image src={proxyImageUrl(post.image_url)} alt={post.title} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
                           <Image src={proxyImageUrl(post.image_url)} alt={post.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-contain object-center group-hover:scale-105 transition-transform duration-500 z-10" />
                         </>
                       ) : (

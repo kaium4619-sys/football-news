@@ -89,7 +89,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ sl
       {/* ── HERO BANNER ─────────────────────────────────────────────────────── */}
       <div className="relative w-full overflow-hidden bg-gradient-to-br from-primary/10 via-background to-background border-b border-border">
         <div className="absolute inset-0 flex items-center justify-end pr-12 pointer-events-none opacity-[0.04]">
-          {league.logo && <Image src={league.logo} alt="" fill sizes="50vw" className="object-contain" />}
+          {league.logo && <Image src={league.logo} alt={`${league.name} crest`} aria-hidden="true" fill sizes="50vw" className="object-contain" />}
         </div>
 
         <div className="container mx-auto px-4 py-12 relative z-10">
@@ -233,7 +233,7 @@ export default async function CompetitionPage({ params }: { params: Promise<{ sl
                       {post.image_url && (
                         <div className="relative w-full h-32 rounded-xl overflow-hidden mb-2">
                           <>
-                            <Image src={proxyImageUrl(post.image_url)} alt="" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                            <Image src={proxyImageUrl(post.image_url)} alt={post.title} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
                             <Image src={proxyImageUrl(post.image_url)} alt={post.title} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-contain object-center group-hover:scale-105 transition-transform duration-500 z-10" />
                           </>
                         </div>
