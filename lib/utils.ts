@@ -11,6 +11,7 @@ export function cn(...inputs: ClassValue[]) {
  * Safe to call on any URL — non-blocked URLs are returned unchanged.
  */
 export function proxyImageUrl(url: string | null | undefined): string {
+  if (url?.includes("supabase.co")) return "/logo.png";
   if (!url) return "";
   // Google encrypted thumbnails block hotlinking from external sites
   if (url.includes("encrypted-tbn0.gstatic.com") || url.includes("encrypted-tbn")) {

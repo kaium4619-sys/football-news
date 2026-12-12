@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { createClient } from "@supabase/supabase-js";
+
 import { notFound } from "next/navigation";
 import { draftMode } from "next/headers";
 import Image from "next/image";
@@ -7,13 +7,27 @@ import Link from "next/link";
 import { ArrowLeft, Clock, Tag } from "lucide-react";
 import { formatTag, getTagLink, getPrimaryCategory } from "@/lib/tag-utils";
 import { proxyImageUrl } from "@/lib/utils";
+import { sql } from "@/lib/db";
+import { cache } from "react";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+export const revalidate = 3600;
 
-export const revalidate = 0; // always fetch fresh data
+const getPost = cache(async (slug: string, isDraft: boolean) => {
+  const [post] = await sql`
+    select id, title, slug, meta_description, content, image_url, tags, created_at, updated_at
+    from posts
+    where slug = ${slug} and (published = true or ${isDraft})
+    limit 1`;
+  if (!post) return null;
+  return {
+    ...post,
+    created_at: new Date(post.created_at).toISOString(),
+    updated_at: post.updated_at ? new Date(post.updated_at).toISOString() : null,
+  } as Record<string, any>;
+});
+
+
+
 
 function cleanContent(html: string): string {
   const cleaned = html
@@ -99,14 +113,10 @@ function formatRonaldoHeightWeightContent(html: string): string {
 }
 
 export async function generateStaticParams() {
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("slug")
-    .eq("published", true)
-    .order("created_at", { ascending: false })
-    .limit(100); // pre-render top 100 posts
-
-  return posts?.map((post) => ({ slug: post.slug })) ?? [];
+  const posts = await sql`
+    select slug from posts where published = true
+    order by created_at desc limit 100`;
+  return posts.map((p) => ({ slug: p.slug as string }));
 }
 
 export async function generateMetadata({
@@ -117,16 +127,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const draft = await draftMode();
 
-  let query = supabase
-    .from("posts")
-    .select("*")
-    .eq("slug", slug);
-
-  if (!draft.isEnabled) {
-    query = query.eq("published", true);
-  }
-
-  const { data: post } = await query.single();
+  const post = await getPost(slug, draft.isEnabled);
 
   if (!post) {
     return {
@@ -171,37 +172,19 @@ export default async function BlogPost({
   const { slug } = await params;
   const draft = await draftMode();
 
-  let query = supabase
-    .from("posts")
-    .select("*")
-    .eq("slug", slug);
-
-  if (!draft.isEnabled) {
-    query = query.eq("published", true);
-  }
-
-  const { data: post } = await query.single();
+  const post = await getPost(slug, draft.isEnabled);
 
   if (!post) return notFound();
 
   const isRonaldoHeightWeight = slug === "cristiano-ronaldo-height-and-weight";
 
-  let relatedPosts = [];
-  if (post.tags && post.tags.length > 0) {
-    // Find related posts that share at least one tag
-    const { data } = await supabase
-      .from("posts")
-      .select("*")
-      .eq("published", true)
-      .neq("id", post.id)
-      .contains("tags", [post.tags[0]]) // simple match on first tag
-      .order("created_at", { ascending: false })
-      .limit(4);
-
-    if (data) {
-      relatedPosts = data;
-    }
-  }
+  const relatedPosts = post.tags?.length
+    ? await sql`
+        select id, title, slug, image_url, tags from posts
+        where published = true and id <> ${post.id}
+          and tags @> array[${post.tags[0]}]::text[]
+        order by created_at desc limit 4`
+    : [];
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">

@@ -97,13 +97,7 @@ export default function RootLayout({
           strategy="afterInteractive"
           src="https://pl30533575.profitableratecpmnetwork.com/cd/4e/0d/cd4e0d0de3561b67b26102602258d9fb.js"
         />
-        {/* Abscloud Ad Script (loaded afterInteractive so document.body exists) */}
-        <Script
-          id="abscloud-init"
-          strategy="afterInteractive"
-          data-cfasync="false"
-          src="https://abscloud.org/1/4c13e611166379f53a119921ddab2e01"
-        />
+
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

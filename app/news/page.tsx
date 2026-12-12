@@ -30,14 +30,23 @@ export const metadata: Metadata = {
     images: ["https://www.footballpulse.online/logo.png"],
   },
 };
-import { createClient } from "@supabase/supabase-js";
+import { sql } from "@/lib/db";
+import { unstable_cache } from "next/cache";
+
+const getNews = unstable_cache(
+  async (tag: string | null) =>
+    sql`select id, title, slug, meta_description, image_url
+        from posts
+        where published = true
+          and (${tag}::text is null or tags @> array[${tag}]::text[])
+        order by created_at desc limit 31`,
+  ["news-list"],
+  { revalidate: 900 }
+);
 import NewsletterForm from "@/components/NewsletterForm";
 import { proxyImageUrl } from "@/lib/utils";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+
 
 const NEWS_CATEGORIES = [
   { label: "All", tag: null },
@@ -52,23 +61,14 @@ const NEWS_CATEGORIES = [
   { label: "Ligue 1", tag: "competition:61" },
 ];
 
-export const dynamic = "force-dynamic";
+
 
 export default async function NewsPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
   const { category } = await searchParams;
 
   const selectedCat = NEWS_CATEGORIES.find(c => c.label === category) || NEWS_CATEGORIES[0];
 
-  let query = supabase
-    .from("posts")
-    .select("*")
-    .eq("published", true);
-
-  if (selectedCat.tag) {
-    query = query.contains("tags", [selectedCat.tag]);
-  }
-
-  const { data: posts } = await query.order("created_at", { ascending: false });
+  const posts = await getNews(selectedCat.tag);
 
   const featuredPost = posts?.[0];
   const otherPosts = posts?.slice(1) ?? [];

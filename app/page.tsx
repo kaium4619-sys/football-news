@@ -32,15 +32,12 @@ export const metadata: Metadata = {
 };
 import Link from "next/link";
 import { ArrowRight, Flame } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
+import { sql } from "@/lib/db";
 import { fetchFootballData } from "@/lib/football-data";
 import { getPrimaryCategory } from "@/lib/tag-utils";
 import { proxyImageUrl } from "@/lib/utils";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+
 
 function toTickerMatch(m: any): TickerMatch {
   const isLive = m.status === "IN_PLAY" || m.status === "PAUSED";
@@ -69,22 +66,20 @@ export default async function Home() {
   const today = new Date().toISOString().split("T")[0];
   const queryDate = today.startsWith("2026") ? today.replace("2026", "2024") : today;
 
-  const [{ data: posts }, matchData] = await Promise.all([
-    supabase
-      .from("posts")
-      .select("*")
-      .eq("published", true)
-      .order("created_at", { ascending: false }),
+  const [posts, transferPosts, matchData] = await Promise.all([
+    sql`select id, title, slug, meta_description, image_url, tags
+        from posts where published = true
+        order by created_at desc limit 5`,
+    sql`select id, title, slug, image_url
+        from posts where published = true and tags @> array['topic:transfers']::text[]
+        order by created_at desc limit 3`,
     fetchFootballData(`matches?dateFrom=${queryDate}&dateTo=${queryDate}`).catch(() => null),
   ]);
 
   const tickerMatches: TickerMatch[] = (matchData?.matches ?? []).slice(0, 14).map(toTickerMatch);
 
-  const allPosts = posts ?? [];
-  const transferPosts = allPosts.filter(p => (p.tags || []).includes("topic:transfers"));
-
-  const featuredPost = allPosts[0];
-  const topStories = allPosts.slice(1, 5);
+  const featuredPost = posts[0];
+  const topStories = posts.slice(1, 5);
 
   return (
     <div className="w-full flex flex-col min-h-screen">
