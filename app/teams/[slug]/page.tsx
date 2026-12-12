@@ -7,17 +7,16 @@ import {
 } from "lucide-react";
 import { ALL_TEAMS } from "@/lib/api-mock";
 import { TEAM_DETAILS, getTeamDetail } from "@/lib/team-details";
-import { createClient } from "@supabase/supabase-js";
+import { sql } from "@/lib/db";
 import { slugify } from "@/lib/slugify";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
+
+export const revalidate = 3600;
+export async function generateStaticParams() { return []; }
 
 // generateStaticParams removed in dev for performance — pages build on demand
 
@@ -48,13 +47,10 @@ export default async function TeamPage({ params }: PageProps) {
   const numId = base.id;
   const team = getTeamDetail(numId, base);
 
-  const { data: recentNews } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("published", true)
-    .contains("tags", [`team:${numId}`])
-    .order("created_at", { ascending: false })
-    .limit(5);
+  const recentNews = await sql`
+    select title, slug, tags from posts
+    where published = true and tags @> array[${`team:${numId}`}]::text[]
+    order by created_at desc limit 5`;
 
   const tagColors: Record<string, string> = {
     "Premier League": "bg-purple-500/20 text-purple-300",
@@ -313,16 +309,16 @@ export default async function TeamPage({ params }: PageProps) {
                       className="rounded-2xl border border-border bg-card overflow-hidden group hover:border-primary/40 hover:-translate-y-1 transition-all block"
                     >
                       <div className="relative w-full aspect-square bg-muted/20">
-                          <>
-                            <Image src={player.image} alt={player.name} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
-                            <Image
-                              src={player.image}
-                              alt={player.name}
-                              fill
-                              sizes="(max-width: 640px) 100vw, 33vw"
-                              className="object-contain object-center group-hover:scale-105 transition-transform duration-500 z-10"
-                            />
-                          </>
+                        <>
+                          <Image src={player.image} alt={player.name} aria-hidden="true" fill className="object-cover blur-2xl opacity-50 scale-110" />
+                          <Image
+                            src={player.image}
+                            alt={player.name}
+                            fill
+                            sizes="(max-width: 640px) 100vw, 33vw"
+                            className="object-contain object-center group-hover:scale-105 transition-transform duration-500 z-10"
+                          />
+                        </>
                         <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-20" />
                         <div className="absolute bottom-0 left-0 right-0 p-4 z-30">
                           <p className="font-black text-base leading-tight">{player.name}</p>

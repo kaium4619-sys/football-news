@@ -9,25 +9,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.footballpulse.online/transfers" },
 };
 import { ArrowRight, TrendingUp, RefreshCcw } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
+import { sql } from "@/lib/db";
 import { MOCK_TRANSFERS } from "@/lib/api-mock";
 import { proxyImageUrl } from "@/lib/utils";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
-export const dynamic = "force-dynamic";
+
+export const revalidate = 900;
 
 export default async function TransfersPage() {
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("published", true)
-    .contains("tags", ["topic:transfers"])
-    .order("created_at", { ascending: false });
-
+  const posts = await sql`
+    select id, title, slug, meta_description, image_url from posts
+    where published = true and tags @> array['topic:transfers']::text[]
+    order by created_at desc limit 31`;
   const featuredPost = posts?.[0];
   const otherPosts = posts?.slice(1) ?? [];
 

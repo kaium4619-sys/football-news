@@ -7,13 +7,11 @@ import {
 } from "lucide-react";
 import { FAMOUS_PLAYERS, ALL_TEAMS } from "@/lib/api-mock";
 import { TEAM_DETAILS } from "@/lib/team-details";
-import { createClient } from "@supabase/supabase-js";
+import { sql } from "@/lib/db";
 import { slugify } from "@/lib/slugify";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+export const revalidate = 3600;
+export async function generateStaticParams() { return []; }
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -67,13 +65,10 @@ export default async function PlayerPage({ params }: PageProps) {
     notFound();
   }
 
-  const { data: recentNews } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("published", true)
-    .contains("tags", [`player:${playerInfo.id}`])
-    .order("created_at", { ascending: false })
-    .limit(5);
+  const recentNews = await sql`
+    select title, slug, tags from posts
+    where published = true and tags @> array[${`player:${playerInfo.id}`}]::text[]
+    order by created_at desc limit 5`;
 
   // Generate fake stats based on position
   const pos = playerInfo.position.toLowerCase();
