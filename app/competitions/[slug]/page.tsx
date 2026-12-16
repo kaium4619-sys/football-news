@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Trophy, ChevronRight, Home, MapPin, BarChart2, Activity, Newspaper, Info } from "lucide-react";
-import { createClient } from "@supabase/supabase-js";
+import { sql } from "@/lib/db";
 import { ALL_LEAGUES } from "@/lib/api-mock";
 import { fetchLiveMatches, fetchRecentFixtures } from "@/lib/api-football";
 import { StandingsWidget } from "@/components/matches/StandingsWidget";
@@ -11,11 +11,6 @@ import { slugify } from "@/lib/slugify";
 import { proxyImageUrl } from "@/lib/utils";
 
 export const revalidate = 60; // Cache for 60 seconds
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 const COMPETITION_DESCRIPTIONS: Record<number, string> = {
   1: "The FIFA World Cup is the most prestigious international football tournament, held every four years. The 2026 edition will be the first with 48 teams, hosted across the United States, Canada, and Mexico.",
@@ -55,21 +50,32 @@ export default async function CompetitionPage({ params }: { params: Promise<{ sl
   const numId = league.id;
 
   // Fetch real data
-  const [liveData, recentData, { data: allArticles }] = await Promise.all([
+  const [liveData, recentData, allArticles] = await Promise.all([
     fetchLiveMatches(numId).catch(() => []),
     fetchRecentFixtures(numId).catch(() => []),
-    supabase
-      .from("posts")
-      .select("id, title, slug, image_url, meta_description, created_at")
-      .eq("published", true)
-      .contains("tags", [`competition:${numId}`])
-      .order("created_at", { ascending: false })
-      .limit(6),
+    sql`
+      select id, title, slug, image_url, meta_description, created_at
+      from posts
+      where published = true
+        and (
+          tags @> array[${`competition:${numId}`}]::text[]
+          or exists (
+            select 1
+            from unnest(coalesce(tags, array[]::text[])) as t
+            where lower(t) = lower(${league.name})
+          )
+        )
+      order by created_at desc
+      limit 6
+    `.catch((err) => {
+      console.error("[CompetitionPage] Neon posts query error:", err);
+      return [];
+    }),
   ]);
 
   const liveMatches = Array.isArray(liveData) ? liveData : [];
   const results = Array.isArray(recentData) ? recentData : [];
-  const competitionArticles = allArticles ?? [];
+  const competitionArticles = Array.isArray(allArticles) ? allArticles : [];
   const description = COMPETITION_DESCRIPTIONS[numId] ?? `Welcome to the official hub for the ${league.name}. Explore the latest news, live scores, recent results, and current standings for the ${league.country} ${league.type.toLowerCase()}.`;
 
   return (
