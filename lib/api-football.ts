@@ -1,3 +1,5 @@
+import { PLACEHOLDER_PLAYER_IDS } from "./api-mock";
+
 /**
  * API-Football (RapidAPI) fetcher.
  * Never call this directly — always go through the caching API routes.
@@ -74,12 +76,106 @@ export async function fetchTeam(teamId: number) {
   return data?.[0] ?? null;
 }
 
+export type ApiFootballPlayerPayload = {
+  player: Record<string, unknown>;
+  statistics: Record<string, unknown>[];
+};
+
+export type PlayerFetchResult =
+  | { status: "ok"; data: ApiFootballPlayerPayload }
+  | { status: "unverified_id" }
+  | { status: "not_found" }
+  | { status: "rate_limited" }
+  | { status: "unavailable"; reason: string };
+
+function extractApiErrors(errors: unknown): string[] {
+  if (!errors) return [];
+  if (Array.isArray(errors)) {
+    return errors.map((e) => String(e)).filter(Boolean);
+  }
+  if (typeof errors === "object") {
+    return Object.values(errors as Record<string, unknown>)
+      .map((v) => String(v))
+      .filter(Boolean);
+  }
+  return [String(errors)];
+}
+
+/**
+ * Status-aware player lookup that never sends placeholder IDs (137-142),
+ * distinguishes rate limits / server / access errors from confirmed 404s,
+ * and caches successful responses for 1 hour.
+ */
+export async function fetchPlayerWithStatus(
+  playerId: number | null | undefined,
+  season = 2024
+): Promise<PlayerFetchResult> {
+  if (
+    typeof playerId !== "number" ||
+    !Number.isInteger(playerId) ||
+    playerId <= 0 ||
+    PLACEHOLDER_PLAYER_IDS.has(playerId)
+  ) {
+    return { status: "unverified_id" };
+  }
+
+  if (!hasKey) {
+    console.warn("[API-Football] No API key configured — returning unavailable.");
+    return { status: "unavailable", reason: "missing_api_key" };
+  }
+
+  const path = `/players?id=${playerId}&season=${season}`;
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      headers,
+      next: { revalidate: 3600 },
+    });
+
+    if (res.status === 429) {
+      console.warn(`[API-Football] ${path} → HTTP 429 rate limited`);
+      return { status: "rate_limited" };
+    }
+
+    if (res.status === 404) {
+      return { status: "not_found" };
+    }
+
+    if (!res.ok) {
+      console.error(`[API-Football] ${path} → HTTP ${res.status}`);
+      return { status: "unavailable", reason: `http_${res.status}` };
+    }
+
+    const json = (await res.json()) as {
+      response?: ApiFootballPlayerPayload[];
+      errors?: unknown;
+    };
+
+    const apiErrors = extractApiErrors(json.errors);
+    if (apiErrors.length > 0) {
+      const joined = apiErrors.join("; ");
+      console.error(`[API-Football] ${path} → API error: ${joined}`);
+      if (/rate\s*limit|too many requests|requests limit/i.test(joined)) {
+        return { status: "rate_limited" };
+      }
+      return { status: "unavailable", reason: "api_error" };
+    }
+
+    const first = Array.isArray(json.response) ? json.response[0] : undefined;
+    if (!first) {
+      return { status: "not_found" };
+    }
+
+    return { status: "ok", data: first };
+  } catch (err) {
+    console.error("[API-Football] fetch error:", err);
+    return { status: "unavailable", reason: "network_error" };
+  }
+}
+
 /** Player info and stats by player ID and season. */
 export async function fetchPlayer(playerId: number, season = 2024) {
-  const data = await apiFetch<{ player: unknown; statistics: unknown[] }[]>(
-    `/players?id=${playerId}&season=${season}`
-  );
-  return data?.[0] ?? null;
+  const result = await fetchPlayerWithStatus(playerId, season);
+  return result.status === "ok" ? result.data : null;
 }
 
 /** All available leagues. */

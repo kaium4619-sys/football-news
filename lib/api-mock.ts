@@ -47,6 +47,14 @@ export const COMPETITION_ALIASES: Record<string, number> = {
 };
 
 
+export const PLACEHOLDER_PLAYER_IDS = new Set<number>([137, 138, 139, 140, 141, 142]);
+
+export function getVerifiedApiFootballPlayerId(id: number | null | undefined): number | null {
+  if (typeof id !== "number" || !Number.isInteger(id) || id <= 0) return null;
+  if (PLACEHOLDER_PLAYER_IDS.has(id)) return null;
+  return id;
+}
+
 export const FAMOUS_PLAYERS = [
   // Men's Football Icons
   { id: 154, name: "Lionel Messi", team: "Inter Miami", country: "Argentina", position: "Forward", image: "https://images.weserv.nl/?url=upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Lionel_Messi_White_House_2026_%283x4_cropped%29.jpg/500px-Lionel_Messi_White_House_2026_%283x4_cropped%29.jpg" },
