@@ -112,6 +112,62 @@ function formatRonaldoHeightWeightContent(html: string): string {
   return cleanContent(transformed);
 }
 
+function formatRonaldoNetWorthContent(html: string): string {
+  const transformed = html
+    // Unwrap/identify outer container so generic div card styles do not wrap the whole article
+    .replace(/<div[^>]*style="[^"]*max-width:\s*780px[^"]*"[^>]*>/i, '<div class="nw-article-root">')
+    // Tag "Last updated" line
+    .replace(/<p[^>]*style="[^"]*margin:\s*0 0 20px[^"]*"[^>]*>/i, '<p class="nw-updated">')
+    // Transform "Quick answer" paragraph into hero summary card + key stats
+    .replace(
+      /<p[^>]*>\s*<strong>\s*Quick answer:\s*<\/strong>\s*([\s\S]*?)<\/p>/i,
+      (_match, lead: string) => `<div class="nw-summary-card">
+        <div class="nw-summary-badge">Quick Answer</div>
+        <p class="nw-summary-lead">${lead}</p>
+        <div class="nw-stat-grid">
+          <div class="nw-stat-item">
+            <div class="nw-stat-label">Forbes (2026)</div>
+            <div class="nw-stat-value">$1.2B</div>
+            <div class="nw-stat-sub">Estimated net worth</div>
+          </div>
+          <div class="nw-stat-item">
+            <div class="nw-stat-label">Bloomberg (2025)</div>
+            <div class="nw-stat-value">$1.4B</div>
+            <div class="nw-stat-sub">First billionaire footballer</div>
+          </div>
+          <div class="nw-stat-item">
+            <div class="nw-stat-label">Al Nassr Pay</div>
+            <div class="nw-stat-value">$200M+</div>
+            <div class="nw-stat-sub">Annual Forbes estimate</div>
+          </div>
+        </div>
+      </div>`
+    )
+    // Mark overflow-x table wrappers with table-scroll-wrapper so they don't get double-boxed
+    .replace(/<div[^>]*style="[^"]*overflow-x:\s*auto[^"]*"[^>]*>/gi, '<div class="table-scroll-wrapper nw-table-wrap">')
+    // Extract table caption above table so rounded borders & overflow-hidden look crisp
+    .replace(/<table\b[^>]*>\s*<caption[^>]*>([\s\S]*?)<\/caption>/gi, '<div class="nw-table-caption">$1</div><table>')
+    // Tag media estimates footnote
+    .replace(/<p[^>]*style="[^"]*font-size:\s*0\.9em;\s*color:\s*#64748b[^"]*"[^>]*>(These are media estimates[\s\S]*?)<\/p>/i, '<p class="nw-footnote">$1</p>')
+    // Convert "Where his money comes from" paragraphs into a 2x2 card grid
+    .replace(
+      /(<h2\b[^>]*>\s*Where his money comes from\s*<\/h2>\s*)((?:<p\b[^>]*>\s*<strong>[\s\S]*?<\/strong>[\s\S]*?<\/p>\s*)+)/i,
+      (_match, heading: string, body: string) => {
+        const cards = body.replace(
+          /<p\b[^>]*>\s*<strong>([\s\S]*?)<\/strong>\s*([\s\S]*?)<\/p>/gi,
+          (_pMatch, title: string, desc: string) =>
+            `<div class="nw-pillar-card"><div class="nw-pillar-title">${title.replace(/\.$/, "")}</div><p class="nw-pillar-desc">${desc.trim()}</p></div>`
+        );
+        return `${heading}<div class="nw-pillars-grid">${cards}</div>`;
+      }
+    )
+    // Tag Sources & Related footer paragraphs
+    .replace(/<p[^>]*>\s*Sources:\s*([\s\S]*?)<\/p>/i, '<p class="nw-sources"><span class="nw-meta-label">Sources</span> $1</p>')
+    .replace(/<p[^>]*>\s*Related:\s*([\s\S]*?)<\/p>/i, '<p class="nw-related"><span class="nw-meta-label">Related</span> $1</p>');
+
+  return cleanContent(transformed);
+}
+
 export async function generateStaticParams() {
   const posts = await sql`
     select slug from posts where published = true
@@ -177,6 +233,7 @@ export default async function BlogPost({
   if (!post) return notFound();
 
   const isRonaldoHeightWeight = slug === "cristiano-ronaldo-height-and-weight";
+  const isRonaldoNetWorth = slug === "cristiano-ronaldo-net-worth";
 
   const relatedPosts = post.tags?.length
     ? await sql`
@@ -752,13 +809,277 @@ export default async function BlogPost({
           border-top: 1px solid var(--border) !important;
           font-size: 0.95rem !important;
         }
+
+        /* ===== SCOPED POLISH FOR cristiano-ronaldo-net-worth ONLY ===== */
+        .ronaldo-nw-page .nw-article-root {
+          background: transparent !important;
+          border: none !important;
+          border-radius: 0 !important;
+          padding: 0 !important;
+          margin: 0 !important;
+          box-shadow: none !important;
+        }
+        .ronaldo-nw-page .nw-updated {
+          display: inline-block;
+          font-size: 0.8rem !important;
+          font-weight: 600;
+          color: var(--muted-foreground) !important;
+          background: var(--muted);
+          border: 1px solid var(--border);
+          padding: 5px 12px;
+          border-radius: 9999px;
+          margin: 0 0 1.5rem 0 !important;
+          line-height: 1.4 !important;
+        }
+        .ronaldo-nw-page .nw-summary-card {
+          background: #14412f !important;
+          color: #f3f7f1 !important;
+          border: 1px solid rgba(0, 230, 118, 0.22) !important;
+          border-radius: 14px !important;
+          padding: 22px 24px !important;
+          margin: 0 0 2rem 0 !important;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+        }
+        .ronaldo-nw-page .nw-summary-badge {
+          display: inline-block;
+          font-size: 0.7rem !important;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.09em;
+          color: #14412f !important;
+          background: #00e676;
+          padding: 3px 10px;
+          border-radius: 9999px;
+          margin: 0 0 12px 0 !important;
+        }
+        .ronaldo-nw-page .nw-summary-lead {
+          color: #f3f7f1 !important;
+          font-size: 1.05rem !important;
+          font-weight: 500 !important;
+          line-height: 1.65 !important;
+          margin: 0 0 18px 0 !important;
+        }
+        .ronaldo-nw-page .nw-summary-lead strong {
+          color: #ffffff !important;
+          font-weight: 800 !important;
+        }
+        .ronaldo-nw-page .nw-stat-grid {
+          display: grid !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 12px !important;
+          background: transparent !important;
+          border: none !important;
+          padding: 0 !important;
+          margin: 0 !important;
+        }
+        @media (max-width: 640px) {
+          .ronaldo-nw-page .nw-stat-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        .ronaldo-nw-page .nw-stat-item {
+          background: rgba(255, 255, 255, 0.07) !important;
+          border: 1px solid rgba(255, 255, 255, 0.12) !important;
+          border-radius: 10px !important;
+          padding: 14px 16px !important;
+          margin: 0 !important;
+        }
+        .ronaldo-nw-page .nw-stat-label {
+          font-size: 0.72rem !important;
+          font-weight: 700 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.07em !important;
+          color: rgba(243, 247, 241, 0.78) !important;
+          margin: 0 0 4px 0 !important;
+        }
+        .ronaldo-nw-page .nw-stat-value {
+          font-size: 1.75rem !important;
+          font-weight: 900 !important;
+          line-height: 1.15 !important;
+          color: #00e676 !important;
+          margin: 0 0 4px 0 !important;
+        }
+        .ronaldo-nw-page .nw-stat-sub {
+          font-size: 0.8rem !important;
+          color: rgba(243, 247, 241, 0.82) !important;
+          line-height: 1.35 !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap {
+          overflow-x: auto !important;
+          margin: 1.75rem 0 0.75rem 0 !important;
+          background: transparent !important;
+          border: none !important;
+          padding: 0 !important;
+        }
+        .ronaldo-nw-page .nw-table-caption {
+          font-size: 0.78rem !important;
+          font-weight: 800 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.08em !important;
+          color: var(--primary) !important;
+          margin: 0 0 10px 2px !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap table {
+          width: 100% !important;
+          margin: 0 !important;
+          border: 1px solid var(--border) !important;
+          border-radius: 14px !important;
+          overflow: hidden !important;
+          background: var(--card) !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap thead th {
+          display: table-cell !important;
+          background-color: rgba(37, 99, 235, 0.1) !important;
+          color: var(--foreground) !important;
+          border-bottom: 2px solid rgba(37, 99, 235, 0.35) !important;
+          border-right: 1px solid var(--border) !important;
+          font-size: 0.78rem !important;
+          font-weight: 800 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.06em !important;
+          padding: 13px 16px !important;
+          white-space: nowrap !important;
+        }
+        .dark .ronaldo-nw-page .nw-table-wrap thead th {
+          background-color: rgba(0, 230, 118, 0.14) !important;
+          border-bottom: 2px solid rgba(0, 230, 118, 0.45) !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody tr {
+          border-bottom: 1px solid var(--border) !important;
+          transition: background-color 0.15s ease;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody tr:last-child {
+          border-bottom: none !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody th {
+          display: table-cell !important;
+          text-align: left !important;
+          padding: 13px 16px !important;
+          font-weight: 700 !important;
+          font-size: 0.92rem !important;
+          text-transform: none !important;
+          letter-spacing: normal !important;
+          white-space: normal !important;
+          color: var(--foreground) !important;
+          background-color: transparent !important;
+          border-bottom: none !important;
+          border-right: 1px solid var(--border) !important;
+          vertical-align: middle !important;
+          width: 34%;
+          line-height: 1.45 !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody td {
+          display: table-cell !important;
+          padding: 13px 16px !important;
+          color: var(--muted-foreground) !important;
+          background-color: transparent !important;
+          border-right: 1px solid var(--border) !important;
+          font-size: 0.92rem !important;
+          line-height: 1.55 !important;
+          vertical-align: middle !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody tr:nth-child(even) th,
+        .ronaldo-nw-page .nw-table-wrap tbody tr:nth-child(even) td {
+          background-color: rgba(148, 163, 184, 0.06) !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody tr:hover th,
+        .ronaldo-nw-page .nw-table-wrap tbody tr:hover td {
+          background-color: rgba(37, 99, 235, 0.06) !important;
+          color: var(--foreground) !important;
+        }
+        .dark .ronaldo-nw-page .nw-table-wrap tbody tr:hover th,
+        .dark .ronaldo-nw-page .nw-table-wrap tbody tr:hover td {
+          background-color: rgba(0, 230, 118, 0.07) !important;
+        }
+        .ronaldo-nw-page .nw-table-wrap tbody td:last-child,
+        .ronaldo-nw-page .nw-table-wrap thead th:last-child {
+          border-right: none !important;
+        }
+        .ronaldo-nw-page .nw-footnote {
+          font-size: 0.82rem !important;
+          color: var(--muted-foreground) !important;
+          margin: 0.5rem 0 2rem 0 !important;
+          line-height: 1.6 !important;
+          opacity: 0.85;
+        }
+        .ronaldo-nw-page .nw-pillars-grid {
+          display: grid !important;
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 14px !important;
+          margin: 1rem 0 2rem 0 !important;
+          padding: 0 !important;
+          background: transparent !important;
+          border: none !important;
+        }
+        @media (max-width: 640px) {
+          .ronaldo-nw-page .nw-pillars-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+        .ronaldo-nw-page .nw-pillar-card {
+          background: var(--card) !important;
+          border: 1px solid var(--border) !important;
+          border-top: 3px solid #2563eb !important;
+          border-radius: 12px !important;
+          padding: 16px 18px !important;
+          margin: 0 !important;
+          transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .dark .ronaldo-nw-page .nw-pillar-card {
+          background: linear-gradient(135deg, var(--card) 0%, rgba(0, 230, 118, 0.04) 100%) !important;
+          border-top: 3px solid #00e676 !important;
+        }
+        .ronaldo-nw-page .nw-pillar-card:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        .ronaldo-nw-page .nw-pillar-title {
+          font-size: 0.95rem !important;
+          font-weight: 800 !important;
+          color: var(--foreground) !important;
+          margin: 0 0 6px 0 !important;
+        }
+        .ronaldo-nw-page .nw-pillar-desc {
+          font-size: 0.9rem !important;
+          line-height: 1.65 !important;
+          color: var(--muted-foreground) !important;
+          margin: 0 !important;
+        }
+        .ronaldo-nw-page .nw-sources {
+          margin-top: 2rem !important;
+          padding: 12px 16px !important;
+          border-radius: 10px !important;
+          background: var(--muted) !important;
+          border: 1px solid var(--border) !important;
+          font-size: 0.85rem !important;
+          color: var(--muted-foreground) !important;
+          line-height: 1.6 !important;
+        }
+        .ronaldo-nw-page .nw-related {
+          margin-top: 1.25rem !important;
+          padding-top: 1.25rem !important;
+          border-top: 1px solid var(--border) !important;
+          font-size: 0.92rem !important;
+          color: var(--muted-foreground) !important;
+        }
+        .ronaldo-nw-page .nw-meta-label {
+          display: inline-block;
+          font-size: 0.7rem !important;
+          font-weight: 800 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.08em !important;
+          color: var(--primary) !important;
+          margin-right: 6px;
+        }
       `}</style>
       <div
-        className={`blog-content prose prose-invert prose-base md:prose-lg max-w-none prose-a:no-underline prose-a:decoration-transparent${isRonaldoHeightWeight ? " ronaldo-hw-page" : ""}`}
+        className={`blog-content prose prose-invert prose-base md:prose-lg max-w-none prose-a:no-underline prose-a:decoration-transparent${isRonaldoHeightWeight ? " ronaldo-hw-page" : ""}${isRonaldoNetWorth ? " ronaldo-nw-page" : ""}`}
         dangerouslySetInnerHTML={{
           __html: isRonaldoHeightWeight
             ? formatRonaldoHeightWeightContent(post.content)
-            : cleanContent(post.content),
+            : isRonaldoNetWorth
+              ? formatRonaldoNetWorthContent(post.content)
+              : cleanContent(post.content),
         }}
       />
       {post.tags?.length > 0 && (
