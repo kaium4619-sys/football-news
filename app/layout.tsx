@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { NativeBannerAd } from "@/components/ads/NativeBannerAd";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Script from "next/script"; // 1. Imported the Next.js Script component
 
@@ -138,6 +139,7 @@ export default function RootLayout({
           <main className="flex-1 flex flex-col w-full">
             {children}
           </main>
+          <NativeBannerAd />
           <Footer />
         </ThemeProvider>
       </body>
