@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Clock, Tag } from "lucide-react";
 import { formatTag, getTagLink, getPrimaryCategory } from "@/lib/tag-utils";
-import { proxyImageUrl } from "@/lib/utils";
+import { proxyImageUrl, resolveSeoImageUrl, DEFAULT_SEO_IMAGE } from "@/lib/utils";
 import { sql } from "@/lib/db";
 import { cache } from "react";
 
@@ -191,6 +191,9 @@ export async function generateMetadata({
     };
   }
 
+  const seoImage = resolveSeoImageUrl(post.image_url);
+  const isFallbackImage = seoImage === DEFAULT_SEO_IMAGE;
+
   return {
     title: post.title,
     description: post.meta_description || post.title,
@@ -207,15 +210,17 @@ export async function generateMetadata({
       publishedTime: post.created_at,
       modifiedTime: post.updated_at || post.created_at,
       authors: ["Football Pulse"],
-      images: post.image_url
-        ? [{ url: post.image_url, alt: post.title }]
-        : [{ url: "https://www.footballpulse.online/logo.png", width: 512, height: 512, alt: post.title }],
+      images: [
+        isFallbackImage
+          ? { url: seoImage, width: 512, height: 512, alt: post.title }
+          : { url: seoImage, alt: post.title },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.meta_description || post.title,
-      images: post.image_url ? [post.image_url] : ["https://www.footballpulse.online/logo.png"],
+      images: [seoImage],
     },
   };
 }
@@ -234,6 +239,7 @@ export default async function BlogPost({
 
   const isRonaldoHeightWeight = slug === "cristiano-ronaldo-height-and-weight";
   const isRonaldoNetWorth = slug === "cristiano-ronaldo-net-worth";
+  const seoImage = resolveSeoImageUrl(post.image_url);
 
   const relatedPosts = post.tags?.length
     ? await sql`
@@ -252,7 +258,7 @@ export default async function BlogPost({
             "@context": "https://schema.org",
             "@type": "NewsArticle",
             "headline": post.title,
-            "image": post.image_url ? [post.image_url] : [],
+            "image": [seoImage],
             "datePublished": post.created_at,
             "dateModified": post.updated_at || post.created_at,
             "author": [{

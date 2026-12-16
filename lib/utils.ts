@@ -19,3 +19,45 @@ export function proxyImageUrl(url: string | null | undefined): string {
   }
   return url;
 }
+
+const SITE_ORIGIN = "https://www.footballpulse.online";
+export const DEFAULT_SEO_IMAGE = `${SITE_ORIGIN}/logo.png`;
+
+/**
+ * Resolve an article image URL into a valid absolute HTTPS URL for
+ * Open Graph, Twitter Card, and JSON-LD metadata.
+ * Falls back to DEFAULT_SEO_IMAGE for missing, malformed, legacy Supabase Storage
+ * (HTTP 402), or Google encrypted-tbn thumbnail URLs.
+ */
+export function resolveSeoImageUrl(url: string | null | undefined): string {
+  const trimmed = url?.trim();
+  if (!trimmed) return DEFAULT_SEO_IMAGE;
+
+  const lower = trimmed.toLowerCase();
+  if (lower.includes("supabase.co") || lower.includes("encrypted-tbn")) {
+    return DEFAULT_SEO_IMAGE;
+  }
+
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) {
+    return `${SITE_ORIGIN}${trimmed}`;
+  }
+
+  const candidate = trimmed.startsWith("//") ? `https:${trimmed}` : trimmed;
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return DEFAULT_SEO_IMAGE;
+    }
+    if (parsed.protocol === "http:") {
+      parsed.protocol = "https:";
+    }
+    const hostname = parsed.hostname.toLowerCase();
+    if (hostname.includes("supabase.co") || hostname.includes("encrypted-tbn")) {
+      return DEFAULT_SEO_IMAGE;
+    }
+    return parsed.toString();
+  } catch {
+    return DEFAULT_SEO_IMAGE;
+  }
+}
