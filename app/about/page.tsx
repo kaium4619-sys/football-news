@@ -14,9 +14,9 @@ export default function AboutPage() {
         
         {/* Hero Section */}
         <div className="text-center flex flex-col gap-6">
-          <h1 className="text-5xl font-black uppercase tracking-tighter">About GoalStream</h1>
+          <h1 className="text-5xl font-black uppercase tracking-tighter">About Football Pulse</h1>
           <p className="text-xl text-muted-foreground leading-relaxed">
-            GoalStream is the world&apos;s leading platform for real-time football intelligence, 
+            Football Pulse is the world&apos;s leading platform for real-time football intelligence, 
             providing fans with unparalleled access to match data, breaking news, and advanced analytics.
           </p>
         </div>
@@ -43,7 +43,7 @@ export default function AboutPage() {
              <Globe className="h-10 w-10 text-primary mb-6" />
              <h3 className="text-2xl font-bold uppercase mb-4">Global Coverage</h3>
              <p className="text-muted-foreground leading-relaxed">
-               From the Premier League to the grassroots, we cover football at every level, ensuring every fan has a home at GoalStream.
+               From the Premier League to the grassroots, we cover football at every level, ensuring every fan has a home at Football Pulse.
              </p>
           </div>
 

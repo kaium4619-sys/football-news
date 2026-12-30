@@ -25,13 +25,13 @@ export async function generateMetadata({ params }: PageProps) {
   const base = ALL_TEAMS.find((t) => slugify(t.name) === slug);
   if (!base) return { title: "Team Not Found" };
   return {
-    title: `${base.name} — GoalStream`,
+    title: `${base.name} — Squad, Stats & News`,
     description: `Latest news, squad, stats and info for ${base.name}.`,
     alternates: {
       canonical: `https://www.footballpulse.online/teams/${slugify(base.name)}`,
     },
     openGraph: {
-      title: `${base.name} — GoalStream`,
+      title: `${base.name} — Squad, Stats & News | Football Pulse`,
       description: `Latest news, squad, stats and info for ${base.name}.`,
       url: `https://www.footballpulse.online/teams/${slugify(base.name)}`,
       type: "website",

@@ -14,7 +14,6 @@ import {
   Star,
   TrendingUp,
   Newspaper,
-  AlertCircle,
 } from "lucide-react";
 import {
   FAMOUS_PLAYERS,
@@ -217,13 +216,6 @@ export default async function PlayerPage({ params }: PageProps) {
     statsResult.status === "ok" ? extractGenuineStats(statsResult.data) : [];
   const firstName = playerInfo.name.split(" ")[0];
 
-  let unavailableDetail = "Live season statistics are not available from the football data provider right now.";
-  if (statsResult.status === "rate_limited") {
-    unavailableDetail = "Live statistics are temporarily rate-limited. Please check back shortly.";
-  } else if (statsResult.status === "unverified_id") {
-    unavailableDetail = "Verified live statistics are not linked for this player profile.";
-  }
-
   return (
     <div className="min-h-screen pb-20">
       <script
@@ -320,13 +312,13 @@ export default async function PlayerPage({ params }: PageProps) {
 
           {/* Main Content Column */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Stats Overview (Genuine API data only — never fabricated) */}
-            <section>
-              <div className="flex items-center gap-3 mb-6">
-                <TrendingUp className="w-6 h-6 text-primary" />
-                <h2 className="text-2xl font-black uppercase tracking-tight">Season Stats</h2>
-              </div>
-              {genuineStats.length > 0 ? (
+            {/* Stats Overview (shown only when genuine API data is available) */}
+            {genuineStats.length > 0 && (
+              <section>
+                <div className="flex items-center gap-3 mb-6">
+                  <TrendingUp className="w-6 h-6 text-primary" />
+                  <h2 className="text-2xl font-black uppercase tracking-tight">Season Stats</h2>
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   {genuineStats.map((stat) => {
                     const Icon = stat.icon;
@@ -341,21 +333,11 @@ export default async function PlayerPage({ params }: PageProps) {
                     );
                   })}
                 </div>
-              ) : (
-                <div className="bg-card border border-border rounded-3xl p-6 flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-2xl bg-muted flex items-center justify-center shrink-0">
-                    <AlertCircle className="w-5 h-5 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-foreground">Player statistics are currently unavailable.</p>
-                    <p className="text-sm text-muted-foreground mt-1">{unavailableDetail}</p>
-                  </div>
-                </div>
-              )}
-            </section>
+              </section>
+            )}
 
             {/* Player News */}
-            <section className="pt-4">
+            <section className={genuineStats.length > 0 ? "pt-4" : ""}>
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
                   <Newspaper className="w-6 h-6 text-primary" />
